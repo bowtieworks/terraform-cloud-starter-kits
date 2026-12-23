@@ -15,7 +15,7 @@ security_group_id     = "sg-12345abcdef"
 #-----------------------------------------------------
 # Instance Configuration
 #-----------------------------------------------------
-instance_type    = "t2.large"
+instance_type    = "m5.large"
 controller_count = 1
 create_eips      = true
 #-----------------------------------------------------

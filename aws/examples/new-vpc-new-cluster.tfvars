@@ -17,7 +17,7 @@ create_security_group = true
 #-----------------------------------------------------
 # Instance Configuration
 #-----------------------------------------------------
-instance_type    = "t2.large"
+instance_type    = "m5.large"
 controller_count = 1
 create_eips      = true
 #-----------------------------------------------------
