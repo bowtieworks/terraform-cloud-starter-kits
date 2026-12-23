@@ -13,7 +13,7 @@ subnet_regions = ["us-east1", "us-west1"]
 # Compute module
 machine_type    = "e2-medium"
 network_tier    = "STANDARD"
-image_ver       = "24-05-004" # see https://api.bowtie.works/platforms/GCP for latest version 
+image_ver       = "26-12-003" # see https://api.bowtie.works/platforms/GCP for latest version 
 dns_zone_name   = "gcp.bowtie.example.com"
 controller_name = ["c0", "c1"]
 external_ips    = ["35.211.195.10", "35.212.197.140"]
