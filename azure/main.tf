@@ -7,7 +7,7 @@ terraform {
     }
     bowtie = {
       source  = "bowtieworks/bowtie"
-      version = "0.6.0"
+      version = "~> 0.8"
     }
     time = {
       source  = "hashicorp/time"
