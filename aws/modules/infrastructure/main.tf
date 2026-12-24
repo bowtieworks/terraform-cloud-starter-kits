@@ -123,6 +123,14 @@ resource "aws_security_group" "sg" {
   description = "Security group for Bowtie controllers"
   vpc_id      = var.create_vpc ? aws_vpc.vpc[0].id : var.vpc_id
 
+  # Let's Encrypt checks the hostname here before it issues a certificate
+  ingress {
+    from_port   = 80
+    to_port     = 80
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
   ingress {
     from_port   = 443
     to_port     = 443
@@ -226,6 +234,11 @@ resource "null_resource" "dns_dependency" {
 data "aws_ami" "controller" {
   most_recent = true
   owners      = var.owner_id
+
+  filter {
+    name   = "name"
+    values = ["bowtie-controller-amazon-*"]
+  }
 }
 
 resource "aws_instance" "instance" {
@@ -274,6 +287,12 @@ resource "aws_instance" "instance" {
   tags = {
     Name = "${local.generated_controller_names[count.index]}-${local.vpc_name_effective}-instance"
   }
+
+  # Without this, the next apply after a Bowtie release replaces every
+  # Controller at once and loses their settings. Controllers update themselves.
+  lifecycle {
+    ignore_changes = [ami]
+  }
 }
 
 # Associate instances with either existing or newly created EIPs
@@ -302,7 +321,7 @@ resource "checkmate_http_health" "healthcheck" {
   method = "GET"
 
   # Increase timeouts and interval for better reliability
-  timeout  = 1000 * 60 * 3
+  timeout  = 1000 * 60 * 10
   interval = 10000
 
   # Expect a status 200 OK

@@ -87,9 +87,24 @@ controller_count = 3  # Creates a 3-node cluster
 ```
 
 In HA mode:
-- The first controller becomes the primary node
-- Subsequent controllers automatically join the primary node
-- All controllers share the same site ID and sync key
+- The first Controller starts the cluster
+- Each additional Controller asks the first one to let it join, and waits until you accept it
+- All Controllers share the same site ID
+
+### Accept the additional Controllers
+
+Since version 26.12.003, someone with the Owner role has to accept each additional Controller. Until then it answers with an error (HTTP 502). A cluster that was first set up on an earlier version may still let new Controllers join without this step.
+
+1. Find the new Controller's key fingerprint. It is written to the Controller's log about once a minute while it waits: `journalctl --unit bowtie-server`.
+2. Sign in to the first Controller, open **Devices**, and accept the request with the same fingerprint.
+
+You can also accept it with Terraform:
+
+```hcl
+resource "bowtie_controller_approval" "c1" {
+  public_key_fingerprint = "<fingerprint from the log>"
+}
+```
 
 ## Joining an Existing Cluster
 
@@ -102,7 +117,7 @@ controller_count = 1  # Number of controllers to add
 ```
 
 When joining an existing cluster:
-- The new controllers will automatically join the existing primary controller
+- The new controllers ask the existing controller to let them join, and wait until you [accept them](#accept-the-additional-controllers)
 - Admin credentials are not required (only needed for new cluster initialization)
 - Must use the same site ID and sync PSK as the existing cluster
 
@@ -115,6 +130,8 @@ The deployment uses cloud-init to configure the controllers at boot time. This c
 - Setting up the admin user
 - Configuring SSH access
 - (Optionally) Setting up SSO integration
+
+`admin_password_hash` must start with `$argon2i$` or `$bcrypt$`. For a bcrypt hash such as `$2b$10$...`, write `$bcrypt$2b$10$...`. With any other format the Controller starts without an admin user.
 
 It's recommended to use [our cloud-init generation script](https://github.com/bowtieworks/cloud-init-gen) to generate the information needed in order to fully seed the deployment.
 

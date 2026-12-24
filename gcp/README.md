@@ -44,3 +44,20 @@ If opting to use this repository for deployment rather than as reference guide, 
 - The number of instances deployed are dependent on the number of controller names listed
 - If planning to join an existing cluster of controllers, be sure that the `sync_psk` matches the existing cluster's key and that the `entrypoint` in the `should_join.conf` file matches at least one hostname in the existing cluster
 - Once finished with the terraform deployment, we recommend heading to one of the controller hostnames in your web browser to configure your access policies and begin adding additional private resources
+- Controllers update themselves. Changing `image_ver` affects only the Controllers that Terraform creates from then on. It does not replace the ones that are already running
+- `user_credentials` takes the form `email:hash`, and the hash must start with `$argon2i$` or `$bcrypt$`. For a bcrypt hash such as `$2b$10$...`, write `$bcrypt$2b$10$...`
+
+#### Accept the additional Controllers
+
+Since version 26.12.003, someone with the Owner role has to accept each Controller after the first. Until then it answers with an error (HTTP 502). A cluster that was first set up on an earlier version may still let new Controllers join without this step.
+
+1. Find the new Controller's key fingerprint. It is written to the Controller's log about once a minute while it waits: `journalctl --unit bowtie-server`.
+2. Sign in to the first Controller, open **Devices**, and accept the request with the same fingerprint.
+
+You can also accept it with Terraform by adding this to `modules/bowtie/main.tf`:
+
+```hcl
+resource "bowtie_controller_approval" "c1" {
+  public_key_fingerprint = "<fingerprint from the log>"
+}
+```

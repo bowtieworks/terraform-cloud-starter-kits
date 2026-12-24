@@ -84,8 +84,14 @@ EOF
   boot_disk {
     initialize_params {
       image = "projects/bowtie-works/global/images/bowtie-controller-gce-${var.image_ver}"
-      size  = 10
+      size  = 50
       type  = "pd-balanced"
     }
+  }
+
+  # A new image or disk size would otherwise replace every Controller at once
+  # and lose their settings. Controllers update themselves.
+  lifecycle {
+    ignore_changes = [boot_disk[0].initialize_params]
   }
 }

@@ -81,7 +81,7 @@ variable "security_group_id" {
 variable "instance_type" {
   description = "The EC2 instance type to use for Bowtie controllers."
   type        = string
-  default     = "t2.large"
+  default     = "m5.large"
 }
 
 variable "iam_instance_profile" {

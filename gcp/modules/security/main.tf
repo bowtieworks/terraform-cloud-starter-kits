@@ -6,7 +6,7 @@ resource "google_compute_firewall" "allow_ingress" {
 
   allow {
     protocol = "tcp"
-    ports    = ["22", "443"]
+    ports    = ["22", "80", "443"] # Let's Encrypt checks the hostname on port 80
   }
 
   allow {
